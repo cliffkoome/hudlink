@@ -1,0 +1,22 @@
+[package]
+name = "hudlink-sources"
+description = "Hardware metric sources: MSI Afterburner (Windows), Linux sensors, sysinfo fallback"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+hudlink-protocol.workspace = true
+anyhow.workspace = true
+log.workspace = true
+serde.workspace = true
+sysinfo = { version = "0.40", default-features = false, features = ["system"] }
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_System_Memory"] }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+nvml-wrapper = "0.13"
+
+[dev-dependencies]
+toml = "0.9"

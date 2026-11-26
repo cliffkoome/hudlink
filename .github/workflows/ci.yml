@@ -1,0 +1,70 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  firmware:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: firmware
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: ~/.platformio
+          key: pio-${{ hashFiles('firmware/platformio.ini') }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install platformio
+      - name: Protocol decoder tests (host)
+        run: pio test -e native
+      - name: Build firmware
+        run: pio run -e lolin_d32 -e fake -e idprobe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: firmware
+          path: |
+            firmware/.pio/build/lolin_d32/firmware.bin
+            firmware/.pio/build/fake/firmware.bin
+            firmware/.pio/build/idprobe/firmware.bin
+
+  desktop:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: desktop
+      - name: Linux build deps
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y pkg-config libdbus-1-dev libxkbcommon-dev libxkbcommon-x11-dev \
+            libwayland-dev libvulkan-dev libfontconfig-dev libfreetype-dev libx11-xcb-dev libxcb1-dev \
+            libssl-dev
+      - name: Test
+        run: cargo test --workspace
+      - name: Build release
+        run: cargo build --release -p hudctl -p hudlink
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hudlink-${{ runner.os }}
+          path: |
+            desktop/target/release/hudlink
+            desktop/target/release/hudlink.exe
+            desktop/target/release/hudctl
+            desktop/target/release/hudctl.exe
+          if-no-files-found: ignore

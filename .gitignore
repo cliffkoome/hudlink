@@ -1,0 +1,4 @@
+desktop/target/
+firmware/.pio/
+*.toml.tmp
+.vscode/

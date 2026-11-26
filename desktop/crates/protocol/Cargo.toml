@@ -1,0 +1,10 @@
+[package]
+name = "hudlink-protocol"
+description = "HUDLink BLE wire format (see docs/protocol.md)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+thiserror.workspace = true
+uuid = "1"

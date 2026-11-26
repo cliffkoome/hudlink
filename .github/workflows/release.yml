@@ -1,0 +1,101 @@
+name: Release
+
+# Push a tag like v0.1.0 to build installers for every platform and publish a GitHub Release.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  firmware:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: firmware
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install platformio
+      - run: pio run -e lolin_d32
+      - name: Merge into one image (flash at 0x0)
+        run: |
+          B=.pio/build/lolin_d32
+          BA=$(find ~/.platformio/packages/framework-arduinoespressif32/tools/partitions -name boot_app0.bin)
+          pio pkg exec -p tool-esptoolpy -- esptool.py --chip esp32 merge_bin \
+            -o hudlink-firmware-lolin_d32.bin --flash_mode dio --flash_size 4MB \
+            0x1000 $B/bootloader.bin 0x8000 $B/partitions.bin 0xe000 "$BA" 0x10000 $B/firmware.bin
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist-firmware
+          path: firmware/hudlink-firmware-lolin_d32.bin
+
+  desktop:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            name: windows-x86_64
+          - os: ubuntu-22.04 # older glibc = runs on more distros
+            name: linux-x86_64
+          - os: macos-latest
+            name: macos-arm64
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: desktop
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: desktop
+      - name: Linux build deps
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y pkg-config libdbus-1-dev libxkbcommon-dev libxkbcommon-x11-dev \
+            libwayland-dev libvulkan-dev libfontconfig-dev libfreetype-dev libx11-xcb-dev libxcb1-dev \
+            libssl-dev
+      - run: cargo build --release -p hudlink -p hudctl
+      - name: Package
+        run: |
+          DIR=hudlink-${GITHUB_REF_NAME}-${{ matrix.name }}
+          mkdir -p "$DIR"
+          cp ../README.md ../LICENSE "$DIR/"
+          cp ../docs/install.md "$DIR/INSTALL.md"
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            cp target/release/hudlink.exe target/release/hudctl.exe "$DIR/"
+            7z a "../$DIR.zip" "$DIR" >/dev/null
+          else
+            cp target/release/hudlink target/release/hudctl "$DIR/"
+            if [ "$RUNNER_OS" = "Linux" ]; then cp ../packaging/linux/hudlink.desktop "$DIR/"; fi
+            tar czf "../$DIR.tar.gz" "$DIR"
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist-${{ matrix.name }}
+          path: |
+            hudlink-*.zip
+            hudlink-*.tar.gz
+
+  publish:
+    needs: [firmware, desktop]
+    if: startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: dist-*
+          merge-multiple: true
+      - run: sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: "*"
+          generate_release_notes: true

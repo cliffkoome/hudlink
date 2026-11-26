@@ -1,0 +1,24 @@
+[workspace]
+resolver = "2"
+members = ["crates/protocol", "crates/sources", "crates/link", "crates/hudctl", "app"]
+default-members = ["crates/protocol", "crates/sources", "crates/link", "crates/hudctl", "app"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+
+[workspace.dependencies]
+hudlink-protocol = { path = "crates/protocol" }
+hudlink-sources = { path = "crates/sources" }
+hudlink-link = { path = "crates/link" }
+anyhow = "1"
+thiserror = "2"
+log = "0.4"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "sync", "time", "signal"] }
+serde = { version = "1", features = ["derive"] }
+
+# gpui 0.2.2 -> zed-async-tar -> xattr 0.2.3 uses libc::ENOATTR, removed on Linux in recent
+# libc. One-line fix in vendor/xattr (ENOATTR == ENODATA on Linux). Drop when gpui updates.
+[patch.crates-io]
+xattr = { path = "vendor/xattr" }

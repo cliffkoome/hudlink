@@ -1,0 +1,16 @@
+[package]
+name = "hudctl"
+description = "HUDLink command-line tool: scan, fake data, inspect sources, headless run"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+hudlink-protocol.workspace = true
+hudlink-sources.workspace = true
+hudlink-link.workspace = true
+anyhow.workspace = true
+log.workspace = true
+tokio.workspace = true
+clap = { version = "4", features = ["derive"] }
+env_logger = "0.11"

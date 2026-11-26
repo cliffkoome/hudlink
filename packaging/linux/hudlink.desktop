@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=HUDLink
+Comment=Stream PC stats to the HUDLink Bluetooth display
+Exec=hudlink
+Icon=utilities-system-monitor
+Terminal=false
+Categories=Utility;System;Monitor;
+StartupWMClass=hudlink
