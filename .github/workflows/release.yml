@@ -72,8 +72,10 @@ jobs:
         run: |
           DIR=hudlink-${GITHUB_REF_NAME}-${{ matrix.name }}
           mkdir -p "$DIR"
-          cp ../README.md ../LICENSE "$DIR/"
-          cp ../docs/install.md "$DIR/INSTALL.md"
+          # Plain-text docs for end users; the Markdown docs stay on GitHub.
+          OS_DIR=$(echo "$RUNNER_OS" | tr '[:upper:]' '[:lower:]')
+          cp "../packaging/$OS_DIR/README.txt" "$DIR/README.txt"
+          cp ../LICENSE "$DIR/LICENSE.txt"
           if [ "$RUNNER_OS" = "Windows" ]; then
             cp target/release/hudlink.exe target/release/hudctl.exe "$DIR/"
             # Bundled helpers (see docs/windows.md): FPS via PresentMon (MIT),
@@ -102,7 +104,8 @@ jobs:
           else
             cp target/release/hudlink target/release/hudctl "$DIR/"
             if [ "$RUNNER_OS" = "Linux" ]; then
-              cp ../packaging/linux/hudlink.desktop "$DIR/"
+              cp ../packaging/linux/hudlink.desktop ../packaging/linux/install.sh "$DIR/"
+              chmod +x "$DIR/install.sh"
               cp -r ../packaging/icons/hicolor "$DIR/icons"
             fi
             tar czf "../$DIR.tar.gz" "$DIR"

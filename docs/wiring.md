@@ -3,6 +3,13 @@
 The shield is built for an Arduino Uno's headers (8+8+6+6 pins). The D32 has a different
 layout, so wire it with female-female jumpers instead of plugging it in.
 
+![Wiring diagram: Lolin D32 to the 2.4" TFT shield](images/wiring.png)
+
+The diagram is a KiCad schematic: [`hardware/hudlink-wiring.kicad_sch`](../hardware/hudlink-wiring.kicad_sch)
+(open it with KiCad 8 or newer), with a printable
+[PDF](../hardware/hudlink-wiring.pdf). Pin labels such as **R11** mean *right header, 11th pin
+from the antenna end*; the shield side uses the Uno names printed on the board (D8, A1, ...).
+
 ## Before you wire: check the shield's chips
 
 Turn the shield over and read the small chips next to the headers.

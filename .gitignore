@@ -2,3 +2,9 @@ desktop/target/
 firmware/.pio/
 *.toml.tmp
 .vscode/
+
+# KiCad: per-user state and backups
+*.kicad_prl
+*-backups/
+fp-info-cache
+_autosave-*

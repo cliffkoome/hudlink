@@ -1,5 +1,8 @@
 # Installing HUDLink
 
+The [README](../README.md#installation) has the short version. Every download also contains a
+`README.txt` with the steps for that OS.
+
 Download everything from the [Releases page](https://github.com/cliffkoome/hudlink/releases/latest).
 There are two parts: the **firmware** for the board, and the **desktop app** for each PC.
 
@@ -48,12 +51,10 @@ PawnIO. The first elevated launch installs PawnIO silently. For start-at-sign-in
 ```sh
 tar xzf hudlink-<version>-linux-x86_64.tar.gz
 cd hudlink-<version>-linux-x86_64
-install -Dm755 hudlink hudctl -t ~/.local/bin/
-install -Dm644 hudlink.desktop -t ~/.local/share/applications/
-cp -r icons/. ~/.local/share/icons/hicolor/
+./install.sh                 # or: sudo ./install.sh --system   (installs under /usr/local)
 ```
 
-HUDLink then shows up in your app menu (make sure `~/.local/bin` is on your `PATH`).
+HUDLink then shows up in your app menu. `./install.sh --uninstall` removes it again.
 
 Runtime requirements are BlueZ (`bluetooth` service running) and a Vulkan-capable GPU driver. If
 `hudctl scan` says Bluetooth is off: `rfkill unblock bluetooth && bluetoothctl power on`.

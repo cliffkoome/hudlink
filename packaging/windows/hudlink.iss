@@ -1,7 +1,8 @@
 ; HUDLink Windows installer (Inno Setup 6).
 ; Built by .github/workflows/release.yml:
 ;   iscc /DAppVersion=0.1.0 /DSrcDir=<staged files> /DOutDir=<dir> packaging\windows\hudlink.iss
-; SrcDir holds hudlink.exe, hudctl.exe, PresentMon.exe, PawnIO_setup.exe, pawnio\*.bin and the docs.
+; SrcDir holds hudlink.exe, hudctl.exe, PresentMon.exe, PawnIO_setup.exe, pawnio\*.bin,
+; README.txt, LICENSE.txt and THIRD-PARTY.txt.
 
 #ifndef AppVersion
   #define AppVersion "0.0.0"
@@ -35,7 +36,7 @@ WizardStyle=modern
 SetupIconFile=..\icons\hudlink.ico
 UninstallDisplayIcon={app}\hudlink.exe
 UninstallDisplayName=HUDLink
-LicenseFile={#SrcDir}\LICENSE
+LicenseFile={#SrcDir}\LICENSE.txt
 OutputDir={#OutDir}
 OutputBaseFilename=hudlink-{#AppVersion}-windows-x86_64-setup
 Compression=lzma2/max
@@ -59,13 +60,13 @@ Source: "{#SrcDir}\hudctl.exe";        DestDir: "{app}"; Flags: ignoreversion
 Source: "{#SrcDir}\PresentMon.exe";    DestDir: "{app}"; Flags: ignoreversion
 Source: "{#SrcDir}\pawnio\*.bin";      DestDir: "{app}\pawnio"; Flags: ignoreversion
 Source: "{#SrcDir}\PawnIO_setup.exe";  DestDir: "{app}"; Flags: ignoreversion
-Source: "{#SrcDir}\README.md";         DestDir: "{app}"; Flags: ignoreversion
-Source: "{#SrcDir}\INSTALL.md";        DestDir: "{app}"; Flags: ignoreversion
-Source: "{#SrcDir}\LICENSE";           DestDir: "{app}"; Flags: ignoreversion
+Source: "{#SrcDir}\README.txt";        DestDir: "{app}"; Flags: ignoreversion isreadme
+Source: "{#SrcDir}\LICENSE.txt";       DestDir: "{app}"; Flags: ignoreversion
 Source: "{#SrcDir}\THIRD-PARTY.txt";   DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
 Name: "{autoprograms}\HUDLink"; Filename: "{app}\hudlink.exe"
+Name: "{autoprograms}\HUDLink README"; Filename: "{app}\README.txt"
 Name: "{autodesktop}\HUDLink";  Filename: "{app}\hudlink.exe"; Tasks: desktopicon
 
 [Run]

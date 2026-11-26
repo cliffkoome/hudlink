@@ -1,0 +1,4 @@
+(sym_lib_table
+  (version 7)
+  (lib (name "hudlink")(type "KiCad")(uri "${KIPRJMOD}/hudlink.kicad_sym")(options "")(descr "HUDLink boards"))
+)

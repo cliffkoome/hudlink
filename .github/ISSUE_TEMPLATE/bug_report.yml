@@ -1,0 +1,49 @@
+name: Bug report
+description: Something doesn't work, or a sensor shows the wrong value
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you expect, and what did you see instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Start HUDLink
+        2. Launch a game
+        3. ...
+  - type: input
+    id: version
+    attributes:
+      label: HUDLink version
+      placeholder: v0.2.1
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating system
+      options: [Windows 11, Windows 10, Linux, macOS]
+    validations:
+      required: true
+  - type: input
+    id: hardware
+    attributes:
+      label: CPU and GPU
+      placeholder: Ryzen 5 5600X, Radeon RX 6600
+  - type: textarea
+    id: sources
+    attributes:
+      label: Output of `hudctl sources`
+      description: Run it from an administrator terminal on Windows. This shows which sensors were found and why any are missing.
+      render: text
+  - type: textarea
+    id: extra
+    attributes:
+      label: Anything else
+      description: Display controller (from the idprobe build), photos of the screen, logs.

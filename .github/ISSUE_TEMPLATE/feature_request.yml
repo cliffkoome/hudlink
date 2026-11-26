@@ -1,0 +1,16 @@
+name: Feature request
+description: Suggest a new metric, sensor, board or app feature
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What would you like HUDLink to do?
+      description: Describe the problem or use case, not only the solution.
+    validations:
+      required: true
+  - type: textarea
+    id: hardware
+    attributes:
+      label: Hardware involved
+      description: For new sensors or displays, the exact CPU, GPU or board model.
