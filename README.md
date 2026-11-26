@@ -12,7 +12,7 @@ screen next to your monitor, streamed from your PC over Bluetooth.**
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 ![Platforms](https://img.shields.io/badge/platform-Windows%20%7C%20Linux%20%7C%20macOS-lightgrey)
 
-<img src="docs/images/demo.gif" width="520" alt="HUDLink display showing live FPS, GPU and CPU stats while playing Counter-Strike 2">
+<img src="docs/images/demo.gif" width="520" alt="HUDLink display showing live FPS, GPU and CPU stats while playing Cyberpunk 2077">
 
 </div>
 
