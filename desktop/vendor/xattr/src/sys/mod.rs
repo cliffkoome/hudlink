@@ -8,11 +8,11 @@ macro_rules! platforms {
             #[cfg(any($(target_os = $platform),*))]
             pub use self::$module::*;
 
-            #[cfg(any($(target_os = $platform),*))]
             // HUDLink patch: libc >= 0.2.178 dropped ENOATTR on Linux, where it was ENODATA.
-            #[cfg(any(target_os = "linux", target_os = "android"))]
+            // Both variants keep the per-platform-group guard so each group emits one const.
+            #[cfg(all(any($(target_os = $platform),*), any(target_os = "linux", target_os = "android")))]
             pub const ENOATTR: ::libc::c_int = ::libc::ENODATA;
-            #[cfg(not(any(target_os = "linux", target_os = "android")))]
+            #[cfg(all(any($(target_os = $platform),*), not(any(target_os = "linux", target_os = "android"))))]
             pub const ENOATTR: ::libc::c_int = ::libc::ENOATTR;
         )*
 
