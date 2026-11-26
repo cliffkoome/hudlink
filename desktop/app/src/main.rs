@@ -3,6 +3,7 @@
 
 mod config;
 mod engine;
+mod platform;
 mod ui;
 
 use gpui::{px, size, App, AppContext, Application, Bounds, TitlebarOptions, WindowBounds, WindowOptions};
@@ -10,6 +11,17 @@ use gpui::{px, size, App, AppContext, Application, Bounds, TitlebarOptions, Wind
 fn main() -> anyhow::Result<()> {
     env_logger::Builder::from_env(env_logger::Env::default().default_filter_or("info,blade_graphics=warn,naga=warn"))
         .init();
+    // Windows: FPS and CPU sensors need admin, like Afterburner. Relaunch through UAC once.
+    if platform::relaunch_elevated_if_needed() {
+        return Ok(());
+    }
+    #[cfg(windows)]
+    if platform::is_elevated() && !hudlink_sources::windows::pawnio::driver_installed() {
+        match platform::install_pawnio() {
+            Ok(()) => log::info!("installed PawnIO driver"),
+            Err(e) => log::warn!("{e:#}"),
+        }
+    }
     let cfg = config::Config::load();
     let engine = engine::Engine::start(cfg.device.clone(), cfg.layout.clone(), cfg.rate_hz, cfg.enabled)?;
 

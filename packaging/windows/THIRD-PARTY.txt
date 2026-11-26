@@ -1,0 +1,13 @@
+HUDLink for Windows bundles these unmodified third-party components:
+
+PresentMon.exe      Intel PresentMon 2.6.0, MIT licence
+                    https://github.com/GameTechDev/PresentMon
+                    Reads frame timing from Windows ETW events (FPS, 1% low, frame time).
+
+PawnIO_setup.exe    PawnIO 2.2.0 installer, signed kernel driver
+                    https://github.com/namazso/PawnIO  /  https://pawnio.eu
+                    Installed on first elevated launch; uninstall from "Apps & features".
+
+pawnio/*.bin        PawnIO.Modules 0.2.12 (IntelMSR, AMDFamily17), LGPL-2.1
+                    https://github.com/namazso/PawnIO.Modules
+                    Read-only CPU temperature and energy registers.

@@ -2,14 +2,15 @@
 
 A desk-side gaming stats display. An ESP32 with a 2.4" TFT shows FPS, GPU and CPU temperature,
 wattage, load and memory. A desktop app streams the numbers to it over Bluetooth LE. On Windows it
-reads them from MSI Afterburner; on Linux it reads the kernel's sensors directly.
+reads native sources on each OS: no MSI Afterburner needed.
 
 ```
  PC                                                  Lolin D32 + 2.4" TFT
 ┌──────────────────────────────────────┐   BLE    ┌──────────────────────────┐
-│ sources ── Afterburner shared memory │  GATT    │ NimBLE ─► inbox queue    │
-│   (Win)    Linux: NVML/hwmon/RAPL    │ ───────► │            │             │
-│            sysinfo (all OSes)        │ 4 Hz     │  hudproto decoder        │
+│ sources ── Win: PresentMon, D3DKMT,  │  GATT    │ NimBLE ─► inbox queue    │
+│            PDH, NVML, PawnIO         │ ───────► │            │             │
+│            Linux: NVML/hwmon/RAPL,   │ 4 Hz     │  hudproto decoder        │
+│            MangoHud; sysinfo (all)   │          │            │             │
 │ layout  ── roles/ids → 10 slots      │ ~54 B    │            │             │
 │ link    ── btleplug, auto-reconnect  │          │  LovyanGFX sprites,      │
 │ app     ── GPUI window  |  hudctl CLI│          │  redraw only what changed│
@@ -59,14 +60,20 @@ cargo run --release -p hudlink               # the app
 Linux builds need `libdbus-1-dev libxkbcommon-x11-dev libwayland-dev libvulkan-dev libfontconfig-dev`
 (Debian names; Arch/Manjaro already ships them).
 
-## Windows: MSI Afterburner setup
+## Where the numbers come from
 
-HUDLink reads Afterburner's shared memory (`MAHMSharedMemory`), so Afterburner has to be running.
+| | Windows | Linux |
+|---|---|---|
+| FPS / 1% low / frame time | bundled PresentMon (ETW, no injection) | MangoHud live log |
+| GPU temp / load / VRAM | D3DKMT + PDH (any vendor), NVML on NVIDIA | NVML, `amdgpu` hwmon |
+| GPU watts | NVML (NVIDIA), % of limit on others | NVML, `amdgpu` `power1_average` |
+| CPU temp / watts | PawnIO signed driver (Intel MSR, AMD SMN/RAPL) | hwmon `k10temp`/`coretemp`, RAPL |
+| CPU load / RAM | sysinfo | sysinfo |
 
-- **FPS, 1% low, frametime**: RivaTuner Statistics Server must be running too. It's installed with Afterburner.
-- **CPU temperature, power and usage**: enable them under *Afterburner → Settings → Monitoring*
-  (tick the graph). Anything ticked there appears in the app's metric list.
-- Afterburner is optional. Without it, the app still shows CPU load and RAM through `sysinfo`.
+Windows needs admin for FPS and CPU sensors, as Afterburner does. See [docs/windows.md](docs/windows.md)
+for why, and for how HUDLink avoids Afterburner's `RTCore64.sys` driver and RivaTuner's DLL
+injection. If Afterburner happens to be running, its sensors show up as an extra, optional source.
+Linux setup is in [docs/linux.md](docs/linux.md).
 
 ## The app
 
@@ -76,7 +83,7 @@ HUDLink reads Afterburner's shared memory (`MAHMSharedMemory`), so Afterburner h
 - **Display.** Scan for and pin a specific board, or use "Any HUDLink". Send rate 1–8 Hz.
 
 The default layout is bound to *roles* (GPU temp, CPU power, …) rather than to specific sensors,
-so the same config works on Windows (Afterburner) and on Linux (NVML/hwmon). Settings live in
+so the same config works on Windows and Linux whichever sensors exist. Settings live in
 `~/.config/hudlink/config.toml` (`%APPDATA%\hudlink\config.toml` on Windows). Edit that file
 for custom labels.
 
@@ -95,7 +102,8 @@ for custom labels.
 ## Known gaps
 
 - No tray icon yet: closing the window quits. Run `hudctl run` for headless streaming.
-- No FPS source on Linux (MangoHud integration is a candidate).
+- Linux FPS needs games launched under MangoHud with logging on.
+- Windows native readers are cross-compiled and unit-tested, but haven't run on real hardware yet.
 - Labels can only be edited in `config.toml`. The app has no text inputs.
 - Uses official `gpui` 0.2.2 from crates.io. `desktop/vendor/xattr` patches one of its
   transitive dependencies for current `libc`. Remove it when gpui publishes an update.

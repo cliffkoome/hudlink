@@ -65,6 +65,10 @@ jobs:
             libssl-dev
       - run: cargo build --release -p hudlink -p hudctl
       - name: Package
+        env:
+          PRESENTMON_VER: "2.6.0"
+          PAWNIO_VER: "2.2.0"
+          PAWNIO_MODS_VER: "0.2.12"
         run: |
           DIR=hudlink-${GITHUB_REF_NAME}-${{ matrix.name }}
           mkdir -p "$DIR"
@@ -72,6 +76,17 @@ jobs:
           cp ../docs/install.md "$DIR/INSTALL.md"
           if [ "$RUNNER_OS" = "Windows" ]; then
             cp target/release/hudlink.exe target/release/hudctl.exe "$DIR/"
+            # Bundled helpers (see docs/windows.md): FPS via PresentMon (MIT),
+            # CPU temp/power via the signed PawnIO driver + official modules (LGPL-2.1).
+            curl -sSfL -o "$DIR/PresentMon.exe" \
+              "https://github.com/GameTechDev/PresentMon/releases/download/v${PRESENTMON_VER}/PresentMon-${PRESENTMON_VER}-x64.exe"
+            curl -sSfL -o "$DIR/PawnIO_setup.exe" \
+              "https://github.com/namazso/PawnIO.Setup/releases/download/${PAWNIO_VER}/PawnIO_setup.exe"
+            curl -sSfL -o mods.zip \
+              "https://github.com/namazso/PawnIO.Modules/releases/download/${PAWNIO_MODS_VER}/release_${PAWNIO_MODS_VER//./_}.zip"
+            mkdir -p "$DIR/pawnio"
+            7z e mods.zip -o"$DIR/pawnio" IntelMSR.bin AMDFamily17.bin >/dev/null
+            cp ../packaging/windows/THIRD-PARTY.txt "$DIR/"
             7z a "../$DIR.zip" "$DIR" >/dev/null
           else
             cp target/release/hudlink target/release/hudctl "$DIR/"

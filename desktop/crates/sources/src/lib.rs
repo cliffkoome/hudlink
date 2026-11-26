@@ -5,10 +5,17 @@
 //! display slots (filling in defaults from each metric's [`Role`]).
 
 pub mod afterburner;
+pub mod cpu_regs;
+pub mod fps;
 pub mod layout;
 #[cfg(target_os = "linux")]
 pub mod linux;
+#[cfg(target_os = "linux")]
+pub mod mangohud;
+#[cfg(any(target_os = "linux", windows))]
+pub mod nvidia;
 pub mod system;
+pub mod windows;
 
 use serde::{Deserialize, Serialize};
 
@@ -84,6 +91,10 @@ impl Hub {
     /// All sources compiled for this OS, highest priority first.
     pub fn with_platform_sources() -> Self {
         let mut sources: Vec<Box<dyn MetricSource>> = Vec::new();
+        // Native readers first: earlier sources win role lookups (GPU temp, FPS, ...).
+        #[cfg(windows)]
+        sources.extend(windows::sources());
+        // Optional: if MSI Afterburner happens to be running, its extra sensors appear too.
         #[cfg(windows)]
         sources.push(Box::new(afterburner::Afterburner::default()));
         #[cfg(target_os = "linux")]

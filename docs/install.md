@@ -26,9 +26,11 @@ The PC needs Bluetooth 4.0 or newer.
 1. Download `hudlink-<version>-windows-x86_64.zip` and extract it, e.g. to `C:\Program Files\HUDLink`.
 2. Run `hudlink.exe`. SmartScreen may warn that the app is unrecognised, because the build isn't
    code-signed. Click **More info → Run anyway**.
-3. Optional, start with Windows: press `Win+R`, type `shell:startup`, and put a shortcut to `hudlink.exe` there.
-4. For game stats, install **MSI Afterburner** (it includes RivaTuner) and keep both running. Enable
-   CPU temperature/power/usage under *Afterburner → Settings → Monitoring*.
+3. Accept the UAC prompt. FPS (bundled PresentMon) and CPU temp/watts (PawnIO driver) need admin,
+   just like Afterburner. The first elevated launch installs the signed PawnIO driver silently.
+   Nothing else to install: no Afterburner or RivaTuner.
+4. Optional, start with Windows: use a scheduled task with "highest privileges" so there's no UAC
+   prompt at every login. There's a ready-made PowerShell snippet in [windows.md](windows.md).
 
 ### Linux (x86_64)
 
@@ -43,7 +45,7 @@ HUDLink then shows up in your app menu (make sure `~/.local/bin` is on your `PAT
 
 Runtime requirements are BlueZ (`bluetooth` service running) and a Vulkan-capable GPU driver. If
 `hudctl scan` says Bluetooth is off: `rfkill unblock bluetooth && bluetoothctl power on`.
-For CPU watts, see [linux.md](linux.md). There's no FPS source on Linux yet.
+For CPU watts and FPS (via MangoHud), see [linux.md](linux.md).
 
 ### macOS (Apple Silicon)
 

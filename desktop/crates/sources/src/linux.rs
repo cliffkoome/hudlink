@@ -1,5 +1,5 @@
 //! Native Linux sensors: NVML (NVIDIA), hwmon (CPU temp, AMD GPU), RAPL (CPU package watts).
-//! There is no FPS source on Linux in v1.
+//! FPS comes from MangoHud's live CSV log (see `mangohud.rs`).
 
 use crate::{Metric, MetricSource, Role};
 use anyhow::{bail, Context};
@@ -9,94 +9,13 @@ use std::time::Instant;
 
 pub fn sources() -> Vec<Box<dyn MetricSource>> {
     let mut v: Vec<Box<dyn MetricSource>> = Vec::new();
-    match Nvidia::new() {
-        Ok(n) => v.push(Box::new(n)),
-        Err(e) => log::debug!("NVML unavailable: {e}"),
+    if let Some(n) = crate::nvidia::Nvidia::try_new() {
+        v.push(Box::new(n));
     }
     v.push(Box::new(Hwmon::discover()));
     v.push(Box::new(Rapl::new()));
+    v.push(Box::new(crate::mangohud::MangoHud::new()));
     v
-}
-
-// ---------- NVIDIA ----------
-
-pub struct Nvidia {
-    nvml: nvml_wrapper::Nvml,
-}
-
-impl Nvidia {
-    pub fn new() -> anyhow::Result<Self> {
-        // Loads libnvidia-ml.so at runtime; fails cleanly on machines without the driver.
-        Ok(Self { nvml: nvml_wrapper::Nvml::init()? })
-    }
-}
-
-impl MetricSource for Nvidia {
-    fn name(&self) -> &'static str {
-        "nvml"
-    }
-
-    fn poll(&mut self) -> anyhow::Result<Vec<Metric>> {
-        use nvml_wrapper::enum_wrappers::device::{Clock, TemperatureSensor};
-        let mut out = Vec::new();
-        for i in 0..self.nvml.device_count()? {
-            let d = self.nvml.device_by_index(i)?;
-            let first = i == 0;
-            let tag = |r: Role| if first { Some(r) } else { None };
-            let p = |s: &str| format!("nvml:{i}:{s}");
-            let pre = if first { String::new() } else { format!("GPU{} ", i + 1) };
-            let opt = |r: Result<f32, _>| r.unwrap_or(f32::NAN);
-            out.push(Metric {
-                role: tag(Role::GpuTemp),
-                ..Metric::new(
-                    p("temp"),
-                    format!("{pre}GPU temp"),
-                    "C",
-                    opt(d.temperature(TemperatureSensor::Gpu).map(|v| v as f32)),
-                )
-            });
-            out.push(Metric {
-                role: tag(Role::GpuPower),
-                ..Metric::new(
-                    p("power"),
-                    format!("{pre}GPU power"),
-                    "W",
-                    opt(d.power_usage().map(|mw| mw as f32 / 1000.0)),
-                )
-            });
-            out.push(Metric {
-                role: tag(Role::GpuLoad),
-                ..Metric::new(
-                    p("load"),
-                    format!("{pre}GPU load"),
-                    "%",
-                    opt(d.utilization_rates().map(|u| u.gpu as f32)),
-                )
-            });
-            out.push(Metric {
-                role: tag(Role::GpuClock),
-                ..Metric::new(
-                    p("clock"),
-                    format!("{pre}GPU clock"),
-                    "MHz",
-                    opt(d.clock_info(Clock::Graphics).map(|v| v as f32)),
-                )
-            });
-            out.push(Metric {
-                role: tag(Role::VramUsed),
-                ..Metric::new(
-                    p("vram"),
-                    format!("{pre}VRAM used"),
-                    "MB",
-                    opt(d.memory_info().map(|m| (m.used / 1_048_576) as f32)),
-                )
-            });
-            if let Ok(fan) = d.fan_speed(0) {
-                out.push(Metric::new(p("fan"), format!("{pre}GPU fan"), "%", fan as f32));
-            }
-        }
-        Ok(out)
-    }
 }
 
 // ---------- hwmon ----------
