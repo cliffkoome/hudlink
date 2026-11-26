@@ -3,9 +3,13 @@
 //! - [`pawnio`]: CPU temp + package watts via the PawnIO driver (admin)
 //! - [`presentmon`]: FPS / 1% low / frame time via bundled PresentMon (admin)
 //!
+//! - [`adl`]: AMD Radeon watts, hotspot temp and clock via the Adrenalin driver's ADL (no admin)
+//!
 //! NVIDIA watts and clocks come from `nvidia.rs` (NVML). MSI Afterburner remains an optional,
 //! lower-priority source.
 
+#[cfg(windows)]
+pub mod adl;
 pub mod gpu;
 #[cfg(windows)]
 pub mod pawnio;
@@ -49,6 +53,9 @@ pub fn sources() -> Vec<Box<dyn crate::MetricSource>> {
     add("presentmon", presentmon::PresentMon::spawn(&dir.join("PresentMon.exe")).map(|s| Box::new(s) as _));
     if let Some(n) = crate::nvidia::Nvidia::try_new() {
         add("nvml", Ok(Box::new(n)));
+    }
+    if let Some(a) = adl::Adl::try_new() {
+        add("amd-adl", Ok(Box::new(a)));
     }
     add("windows-gpu", gpu::WinGpu::new().map(|s| Box::new(s) as _));
     add("pawnio-cpu", pawnio::PawnCpu::new(&dir.join("pawnio")).map(|s| Box::new(s) as _));

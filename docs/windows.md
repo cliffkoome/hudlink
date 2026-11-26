@@ -9,7 +9,9 @@ HUDLink reads everything natively. No MSI Afterburner, RivaTuner or HWiNFO neede
 | FPS, 1% low, frame time | bundled **PresentMon** (Intel, MIT), reading Windows ETW present events | admin |
 | GPU temp, fan, power % of limit, memory clock | D3DKMT adapter perf data (the same data Task Manager uses) | WDDM 2.x driver |
 | GPU load, VRAM used | PDH `GPU Engine` / `GPU Adapter Memory` counters | Windows 10 1709+ |
-| GPU watts, clocks, exact VRAM | NVML (`nvml.dll`, installed with the NVIDIA driver); falls back to the energy counter on laptop GPUs that don't report power directly | NVIDIA GPU. AMD/Intel: only "GPU power %" for now (pick it from the metric list) |
+| NVIDIA watts, clocks, exact VRAM | NVML (`nvml.dll`, installed with the NVIDIA driver); falls back to the energy counter on laptop GPUs that don't report power directly | NVIDIA GPU |
+| AMD watts, hotspot temp, clock | ADL (`atiadlxx.dll`, installed with the Adrenalin driver) | Radeon RX 5000 or newer |
+| Intel GPU power | only "GPU power %" (pick it from the metric list) | — |
 | CPU temp, CPU package watts | **PawnIO** driver + official `IntelMSR` / `AMDFamily17` modules | admin, driver installed |
 | CPU load, clock, RAM | `sysinfo` | nothing |
 | (optional) anything Afterburner monitors | `MAHMSharedMemory`, used only if Afterburner is already running | — |
