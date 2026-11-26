@@ -1,4 +1,5 @@
-//! Persistent settings: `<config dir>/hudlink/config.toml`.
+//! Persistent settings: `<config dir>/hudlink/config.toml`, or `config.toml` next to the
+//! executable in portable mode (a `portable` file beside it, as shipped in the portable zip).
 
 use hudlink_sources::layout::Layout;
 use serde::{Deserialize, Serialize};
@@ -21,6 +22,10 @@ impl Default for Config {
 }
 
 pub fn path() -> Option<PathBuf> {
+    let exe_dir = std::env::current_exe().ok().and_then(|p| p.parent().map(|d| d.to_path_buf()));
+    if let Some(dir) = exe_dir.filter(|d| d.join("portable").exists()) {
+        return Some(dir.join("config.toml"));
+    }
     dirs::config_dir().map(|d| d.join("hudlink").join("config.toml"))
 }
 

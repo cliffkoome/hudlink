@@ -23,14 +23,25 @@ The PC needs Bluetooth 4.0 or newer.
 
 ### Windows 10/11
 
-1. Download `hudlink-<version>-windows-x86_64.zip` and extract it, e.g. to `C:\Program Files\HUDLink`.
-2. Run `hudlink.exe`. SmartScreen may warn that the app is unrecognised, because the build isn't
-   code-signed. Click **More info → Run anyway**.
-3. Accept the UAC prompt. FPS (bundled PresentMon) and CPU temp/watts (PawnIO driver) need admin,
-   just like Afterburner. The first elevated launch installs the signed PawnIO driver silently.
-   Nothing else to install: no Afterburner or RivaTuner.
-4. Optional, start with Windows: use a scheduled task with "highest privileges" so there's no UAC
-   prompt at every login. There's a ready-made PowerShell snippet in [windows.md](windows.md).
+**Installer (recommended):** download `hudlink-<version>-windows-x86_64-setup.exe` and run it.
+
+1. SmartScreen may warn that the app is unrecognised, because the build isn't code-signed.
+   Click **More info → Run anyway**.
+2. The installer asks for admin once. It installs to `C:\Program Files\HUDLink`, adds a Start menu
+   entry, installs the signed PawnIO sensor driver (CPU temp/watts), and by default registers
+   HUDLink to **start at sign-in without a UAC prompt**. Untick that on the *Additional tasks* page
+   if you'd rather start it yourself.
+3. Launching from the Start menu shows a UAC prompt: FPS (bundled PresentMon) and CPU sensors need
+   admin, just like Afterburner. Nothing else to install: no Afterburner or RivaTuner.
+
+Upgrade by running a newer installer over the old one. Uninstall from *Settings → Apps*; your
+settings in `%APPDATA%\hudlink` are kept.
+
+**Portable:** `hudlink-<version>-windows-x86_64-portable.zip` runs from any folder (or a USB
+stick) and keeps its settings in `config.toml` beside `hudlink.exe`. Extract the whole folder
+first rather than running `hudlink.exe` from inside the zip, or it can't find PresentMon and
+PawnIO. The first elevated launch installs PawnIO silently. For start-at-sign-in, see
+[windows.md](windows.md).
 
 ### Linux (x86_64)
 
@@ -39,6 +50,7 @@ tar xzf hudlink-<version>-linux-x86_64.tar.gz
 cd hudlink-<version>-linux-x86_64
 install -Dm755 hudlink hudctl -t ~/.local/bin/
 install -Dm644 hudlink.desktop -t ~/.local/share/applications/
+cp -r icons/. ~/.local/share/icons/hicolor/
 ```
 
 HUDLink then shows up in your app menu (make sure `~/.local/bin` is on your `PATH`).

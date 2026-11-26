@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <!-- HUDLink icon, simplified for 16-32 px. -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1C2433"/>
+      <stop offset="1" stop-color="#0B0E14"/>
+    </linearGradient>
+    <linearGradient id="arc" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#4FC3F7"/>
+      <stop offset="1" stop-color="#3DDC84"/>
+    </linearGradient>
+  </defs>
+  <rect x="0" y="0" width="256" height="256" rx="56" fill="url(#bg)"/>
+  <!-- gauge: centre (128,140), r 76, 270° sweep from 135° to 45° -->
+  <path d="M74.26 193.74 A76 76 0 1 1 203.1 158.2" fill="none" stroke="url(#arc)" stroke-width="30" stroke-linecap="round"/>
+  <!-- needle -->
+  <path d="M128 140 L183 104" stroke="#E8ECF2" stroke-width="18" stroke-linecap="round"/>
+  <circle cx="128" cy="140" r="22" fill="#E8ECF2"/>
+  <circle cx="128" cy="140" r="0" fill="#0B0E14"/>
+</svg>

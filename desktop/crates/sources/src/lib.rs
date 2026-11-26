@@ -78,8 +78,12 @@ impl Snapshot {
     pub fn get(&self, id: &str) -> Option<&Metric> {
         self.metrics.iter().find(|m| m.id == id)
     }
+    /// The highest-priority metric with this role that has a reading right now, so a source
+    /// whose sensor is unsupported on this machine (value `NaN`) falls through to the next one.
     pub fn by_role(&self, role: Role) -> Option<&Metric> {
-        self.metrics.iter().find(|m| m.role == Some(role))
+        let mut with_role = self.metrics.iter().filter(|m| m.role == Some(role));
+        let first = with_role.clone().next();
+        with_role.find(|m| m.value.is_finite()).or(first)
     }
 }
 

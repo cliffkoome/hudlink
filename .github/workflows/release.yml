@@ -87,10 +87,24 @@ jobs:
             mkdir -p "$DIR/pawnio"
             7z e mods.zip -o"$DIR/pawnio" IntelMSR.bin AMDFamily17.bin >/dev/null
             cp ../packaging/windows/THIRD-PARTY.txt "$DIR/"
-            7z a "../$DIR.zip" "$DIR" >/dev/null
+            # 1) Installer (recommended download).
+            ISCC="/c/Program Files (x86)/Inno Setup 6/ISCC.exe"
+            [ -f "$ISCC" ] || choco install innosetup -y --no-progress >/dev/null
+            # Numeric version for Windows metadata; manual runs from a branch get 0.0.0.
+            VER=${GITHUB_REF_NAME#v}; [[ "$VER" =~ ^[0-9]+(\.[0-9]+)*$ ]] || VER=0.0.0
+            "$ISCC" -Q "-DAppVersion=$VER" "-DSrcDir=$(cygpath -w "$PWD/$DIR")" \
+              "-DOutDir=$(cygpath -w "$PWD/..")" ../packaging/windows/hudlink.iss
+            # 2) Portable zip: the `portable` marker keeps config.toml next to hudlink.exe.
+            P="hudlink-${GITHUB_REF_NAME}-${{ matrix.name }}-portable"
+            mv "$DIR" "$P"
+            echo "Settings are stored in config.toml in this folder." > "$P/portable"
+            7z a "../$P.zip" "$P" >/dev/null
           else
             cp target/release/hudlink target/release/hudctl "$DIR/"
-            if [ "$RUNNER_OS" = "Linux" ]; then cp ../packaging/linux/hudlink.desktop "$DIR/"; fi
+            if [ "$RUNNER_OS" = "Linux" ]; then
+              cp ../packaging/linux/hudlink.desktop "$DIR/"
+              cp -r ../packaging/icons/hicolor "$DIR/icons"
+            fi
             tar czf "../$DIR.tar.gz" "$DIR"
           fi
       - uses: actions/upload-artifact@v4
@@ -98,6 +112,7 @@ jobs:
           name: dist-${{ matrix.name }}
           path: |
             hudlink-*.zip
+            hudlink-*-setup.exe
             hudlink-*.tar.gz
 
   publish:

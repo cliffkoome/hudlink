@@ -9,7 +9,7 @@ HUDLink reads everything natively. No MSI Afterburner, RivaTuner or HWiNFO neede
 | FPS, 1% low, frame time | bundled **PresentMon** (Intel, MIT), reading Windows ETW present events | admin |
 | GPU temp, fan, power % of limit, memory clock | D3DKMT adapter perf data (the same data Task Manager uses) | WDDM 2.x driver |
 | GPU load, VRAM used | PDH `GPU Engine` / `GPU Adapter Memory` counters | Windows 10 1709+ |
-| NVIDIA watts, clocks, exact VRAM | NVML (`nvml.dll`, installed with the NVIDIA driver) | NVIDIA GPU |
+| GPU watts, clocks, exact VRAM | NVML (`nvml.dll`, installed with the NVIDIA driver); falls back to the energy counter on laptop GPUs that don't report power directly | NVIDIA GPU. AMD/Intel: only "GPU power %" for now (pick it from the metric list) |
 | CPU temp, CPU package watts | **PawnIO** driver + official `IntelMSR` / `AMDFamily17` modules | admin, driver installed |
 | CPU load, clock, RAM | `sysinfo` | nothing |
 | (optional) anything Afterburner monitors | `MAHMSharedMemory`, used only if Afterburner is already running | — |
@@ -38,24 +38,28 @@ app keeps running with GPU stats, CPU load and RAM. Set `HUDLINK_NO_ELEVATE=1` t
 
 ## Start with Windows without a UAC prompt every login
 
-A Startup-folder shortcut would trigger UAC at each login. Use a scheduled task instead, as Afterburner does.
-From an elevated PowerShell:
+The installer sets this up for you (the *Start HUDLink when I sign in* option). For the portable
+zip, do it by hand. A Startup-folder shortcut would trigger UAC at each login, so use a scheduled
+task instead, as Afterburner does. From an elevated PowerShell:
 
 ```powershell
 $exe = "C:\Program Files\HUDLink\hudlink.exe"
 $a = New-ScheduledTaskAction -Execute $exe
 $t = New-ScheduledTaskTrigger -AtLogOn -User $env:USERNAME
 $p = New-ScheduledTaskPrincipal -UserId $env:USERNAME -RunLevel Highest
-Register-ScheduledTask -TaskName HUDLink -Action $a -Trigger $t -Principal $p
+# Defaults would stop the app after 72 h and skip it on battery.
+$s = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit 0
+Register-ScheduledTask -TaskName HUDLink -Action $a -Trigger $t -Principal $p -Settings $s
 ```
 
 ## Uninstall
 
-Delete the HUDLink folder. PawnIO is shared with other tools (FanControl, LHM); remove it from
+Installed: *Settings → Apps → HUDLink → Uninstall* (this also removes the startup task). Portable:
+delete the folder, and the `HUDLink` scheduled task if you made one. PawnIO is shared with other tools (FanControl, LHM); remove it from
 *Settings → Apps* only if nothing else uses it.
 
 ## Bundled files
 
-See `THIRD-PARTY.txt` in the zip: `PresentMon.exe`, `PawnIO_setup.exe`, `pawnio/IntelMSR.bin`,
+See `THIRD-PARTY.txt` in the install folder: `PresentMon.exe`, `PawnIO_setup.exe`, `pawnio/IntelMSR.bin`,
 `pawnio/AMDFamily17.bin`. Set `HUDLINK_TOOLS_DIR` if you keep them somewhere else (e.g. when running
 from `cargo run`).

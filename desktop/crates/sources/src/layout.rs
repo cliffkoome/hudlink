@@ -145,6 +145,22 @@ mod tests {
     }
 
     #[test]
+    fn role_skips_sources_without_a_reading() {
+        let snap = Snapshot {
+            metrics: vec![
+                Metric::new("nvml:0:power", "GPU power", "W", f32::NAN).role(Role::GpuPower),
+                Metric::new("ab:power", "GPU power", "W", 140.0).role(Role::GpuPower),
+                Metric::new("nvml:0:temp", "GPU temp", "C", f32::NAN).role(Role::GpuTemp),
+            ],
+            status: vec![],
+        };
+        assert_eq!(snap.by_role(Role::GpuPower).unwrap().id, "ab:power");
+        // Only unreadable sources: still resolves (to NaN) so the UI can show the sensor exists.
+        assert_eq!(snap.by_role(Role::GpuTemp).unwrap().id, "nvml:0:temp");
+        assert!(snap.by_role(Role::Fps).is_none());
+    }
+
+    #[test]
     fn layout_roundtrips_through_toml() {
         let l = Layout::default();
         let text = toml::to_string(&l).unwrap();
